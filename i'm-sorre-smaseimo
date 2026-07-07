@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>سامحيني يا سمسمومة</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body {
+    height:100%;
+    overflow:hidden;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: #0a0410;
+  }
+
+  /* ===== خلفية متحركة فخمة ===== */
+  .bg {
+    position:fixed; inset:0;
+    background: linear-gradient(-45deg, #1a0033, #3b0a5c, #5c0a3b, #10021f);
+    background-size: 400% 400%;
+    animation: gradientMove 14s ease infinite;
+  }
+  @keyframes gradientMove {
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+  }
+
+  .glow {
+    position:fixed; inset:0;
+    background: radial-gradient(circle at 50% 30%, rgba(255,215,120,0.15), transparent 60%);
+    pointer-events:none;
+  }
+
+  .particles span {
+    position:absolute;
+    bottom:-40px;
+    display:block;
+    border-radius:50%;
+    background: radial-gradient(circle, rgba(255,210,140,0.9), rgba(255,150,180,0.1));
+    animation: rise linear infinite;
+    filter: drop-shadow(0 0 6px rgba(255,200,150,0.7));
+  }
+  @keyframes rise {
+    0% { transform: translateY(0) translateX(0) scale(1); opacity:0; }
+    10% { opacity:1; }
+    100% { transform: translateY(-110vh) translateX(20px) scale(0.4); opacity:0; }
+  }
+
+  .container {
+    position:relative;
+    z-index:5;
+    height:100vh;
+    width:100vw;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:20px;
+  }
+
+  /* ===== شاشة الباسورد ===== */
+  #gate {
+    background: rgba(20,5,30,0.55);
+    border: 1px solid rgba(255,210,140,0.35);
+    border-radius: 24px;
+    padding: 50px 40px;
+    max-width: 420px;
+    width:100%;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 60px rgba(255,180,120,0.15), inset 0 0 30px rgba(255,255,255,0.03);
+    animation: fadeIn 1.2s ease;
+  }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+  #gate h1 {
+    color: #ffd98a;
+    font-size: 26px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 20px rgba(255,210,140,0.5);
+  }
+  #gate p { color:#e8d9f5; font-size:14px; margin-bottom:25px; opacity:0.8; }
+
+  #pw {
+    width:100%;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,210,140,0.4);
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    font-size: 18px;
+    text-align:center;
+    letter-spacing: 3px;
+    outline:none;
+    margin-bottom: 18px;
+    transition:.3s;
+  }
+  #pw:focus { border-color:#ffd98a; box-shadow:0 0 15px rgba(255,210,140,0.4); }
+
+  #enterBtn {
+    background: linear-gradient(135deg, #ffd98a, #ff9ec4);
+    border:none;
+    padding: 13px 40px;
+    border-radius: 14px;
+    font-size:16px;
+    font-weight:bold;
+    color:#3a0a1e;
+    cursor:pointer;
+    transition:.25s;
+    box-shadow: 0 0 20px rgba(255,180,150,0.4);
+  }
+  #enterBtn:hover { transform: translateY(-2px) scale(1.03); box-shadow:0 0 30px rgba(255,180,150,0.7); }
+
+  #error { color:#ff8a8a; font-size:13px; margin-top:12px; min-height:16px; }
+
+  /* ===== محتوى الرسالة ===== */
+  #main {
+    display:none;
+    max-width: 640px;
+    width:100%;
+  }
+
+  #msgBox {
+    background: rgba(20,5,30,0.5);
+    border: 1px solid rgba(255,210,140,0.3);
+    border-radius: 26px;
+    padding: 40px 32px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 0 60px rgba(255,180,120,0.15);
+    animation: fadeIn 1s ease;
+  }
+
+  #typed {
+    color:#fce9ff;
+    font-size: 19px;
+    line-height: 2.1;
+    white-space: pre-wrap;
+    min-height: 260px;
+    text-align:right;
+  }
+
+  .cursor {
+    display:inline-block;
+    width:2px;
+    background:#ffd98a;
+    margin-inline-start:2px;
+    animation: blink 0.8s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity:0; } }
+
+  #counterWrap {
+    display:none;
+    margin-top:30px;
+    animation: fadeIn 1.4s ease;
+  }
+  #counterWrap h3 {
+    color:#ffd98a;
+    font-size:15px;
+    margin-bottom:14px;
+    letter-spacing:1px;
+  }
+  .counter-grid {
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .counter-item {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,210,140,0.35);
+    border-radius:16px;
+    padding: 14px 16px;
+    min-width: 74px;
+  }
+  .counter-item .num {
+    font-size:26px;
+    color:#fff;
+    font-weight:bold;
+    text-shadow:0 0 12px rgba(255,210,140,0.6);
+  }
+  .counter-item .label {
+    font-size:11px;
+    color:#e8d9f5;
+    opacity:0.75;
+    margin-top:4px;
+  }
+
+  footer {
+    position:fixed;
+    bottom:14px;
+    width:100%;
+    text-align:center;
+    color: rgba(255,255,255,0.35);
+    font-size:12px;
+    letter-spacing:1px;
+    z-index:5;
+  }
+
+  .heart {
+    display:inline-block;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.25);} }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="glow"></div>
+<div class="particles" id="particles"></div>
+
+<div class="container">
+
+  <div id="gate">
+    <h1>باب القلب مقفول <span class="heart">💛</span></h1>
+    <p>محتاج كلمة السر عشان تفتحي اللي جوايا</p>
+    <input type="password" id="pw" placeholder="•••••••" maxlength="20" autocomplete="off">
+    <br>
+    <button id="enterBtn" onclick="checkPw()">افتحي قلبي</button>
+    <div id="error"></div>
+  </div>
+
+  <div id="main">
+    <div id="msgBox">
+      <div id="typed"></div>
+    </div>
+
+    <div id="counterWrap">
+      <h3>احنا مع بعض من <span class="heart">💛</span></h3>
+      <div class="counter-grid">
+        <div class="counter-item"><div class="num" id="d">0</div><div class="label">يوم</div></div>
+        <div class="counter-item"><div class="num" id="h">0</div><div class="label">ساعة</div></div>
+        <div class="counter-item"><div class="num" id="m">0</div><div class="label">دقيقة</div></div>
+        <div class="counter-item"><div class="num" id="s">0</div><div class="label">ثانية</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>صُنع من مرعب مقدم لي سماسيمو 💛</footer>
+
+<script>
+// particles
+const pWrap = document.getElementById('particles');
+for (let i=0;i<28;i++){
+  const s = document.createElement('span');
+  const size = Math.random()*8+4;
+  s.style.width = size+'px';
+  s.style.height = size+'px';
+  s.style.left = Math.random()*100+'vw';
+  s.style.animationDuration = (Math.random()*8+8)+'s';
+  s.style.animationDelay = (Math.random()*10)+'s';
+  pWrap.appendChild(s);
+}
+
+const CORRECT_PW = "1592008";
+
+function checkPw(){
+  const val = document.getElementById('pw').value.trim();
+  if (val === CORRECT_PW){
+    document.getElementById('gate').style.transition = 'opacity .6s';
+    document.getElementById('gate').style.opacity = '0';
+    setTimeout(()=>{
+      document.getElementById('gate').style.display='none';
+      document.getElementById('main').style.display='block';
+      startTyping();
+    },600);
+  } else {
+    document.getElementById('error').innerText = "غلط يا سمسمومة، فكري تاني 💭";
+    document.getElementById('pw').style.borderColor = '#ff8a8a';
+  }
+}
+
+document.getElementById('pw').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') checkPw();
+});
+
+const fullText =
+`أنا آسف يا سمسومة، يا أعز حد.
+
+يمكن اتخانقنا كتير، ويمكن اتصالحنا أكتر، ويمكن حسّينا كذا مرة إننا هنتفرّق، بس أنا واثق ومتأكد إن مفيش حاجة في الدنيا هتفرّقنا.
+
+وأنا عارف كويس، رغم إنك زعلانة مني دلوقتي، إن جوّاكي عايزة تتكلمي معايا وعايزة تحكيلي كل اللي في قلبك. متخافيش، أنا عارف اللي جوّاكي يا سمسمومة.
+
+أنا آسف يا كتكوتة، وعارف ومتأكد إنك هتسامحيني، لأن مهما حصل، الحلوة ما بتتخليش عن غطاها.
+
+يا بيستي، إنتي البيست بتاعتي، ولا إيه؟ 
+
+يا أغلى ما في حياتي، وكل يوم بينا من غيرك بحس أطول من عمري كله.
+
+سامحيني.🫣❤️‍🩹`;
+
+function startTyping(){
+  const el = document.getElementById('typed');
+  let i = 0;
+  el.innerHTML = '<span class="cursor">&nbsp;</span>';
+  function type(){
+    if (i < fullText.length){
+      el.innerHTML = fullText.slice(0, i+1).replace(/\n/g,'<br>') + '<span class="cursor">&nbsp;</span>';
+      i++;
+      setTimeout(type, 32);
+    } else {
+      document.getElementById('counterWrap').style.display = 'block';
+      startCounter();
+    }
+  }
+  type();
+}
+
+function startCounter(){
+  const start = new Date(2025, 4, 1); // شهر 5 = مايو (index 4) سنة 2025
+  function update(){
+    const now = new Date();
+    let diff = Math.floor((now - start)/1000);
+    const d = Math.floor(diff/86400); diff -= d*86400;
+    const h = Math.floor(diff/3600); diff -= h*3600;
+    const m = Math.floor(diff/60); diff -= m*60;
+    const s = diff;
+    document.getElementById('d').innerText = d;
+    document.getElementById('h').innerText = h;
+    document.getElementById('m').innerText = m;
+    document.getElementById('s').innerText = s;
+  }
+  update();
+  setInterval(update, 1000);
+}
+</script>
+
+</body>
+</html>
